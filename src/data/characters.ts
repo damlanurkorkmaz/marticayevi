@@ -43,6 +43,21 @@ export const CHARACTERS: Record<CharId, Character> = {
     note: 'Jöleli saçlar, parlak ayakkabılar. Her şeye “milyon dolar” diyor.', drink: 'Hiçbir şey içmez',
     portrait: P('tuncer'), cut: P('tuncer_cut'), talk: P('tuncer_cut_open'), hiddenUntilMet: true,
   },
+  orhan: {
+    id: 'orhan', name: 'Orhan', role: 'Eski makinist, 85 · İzmir',
+    note: 'Kasaba onu kundakçı diye hatırlıyor. Kartpostallarını hep “O.” diye imzalıyor.', drink: 'Sade kahve, yanında lokum',
+    portrait: P('orhan'), cut: P('orhan_cut'), talk: P('orhan_cut_open'), hiddenUntilMet: true,
+  },
+  nuri: {
+    id: 'nuri', name: 'Postacı Nuri', role: 'Emekli postacı, 72',
+    note: 'Kırk yıl kasabanın mektuplarını taşıdı. Hiçbir mektubu atmadı.', drink: 'Ihlamur',
+    portrait: P('nuri'), cut: P('nuri_cut'), talk: P('nuri_cut_open'), hiddenUntilMet: true,
+  },
+  selin: {
+    id: 'selin', name: 'Selin', role: 'Film restoratörü, İzmir',
+    note: 'Yanmış filmleri kare kare kurtarıyor. Beyaz eldivenleri hep cebinde.', drink: 'Buzlu çay',
+    portrait: P('selin'), cut: P('selin_cut'), talk: P('selin_cut_open'), hiddenUntilMet: true,
+  },
   anne: {
     id: 'anne', name: 'Annem', role: 'Yıldız, 50 · İstanbul',
     note: 'Bu kasabaya hiç gelmiyor. Nedenini söylemiyor.', drink: '—',
@@ -56,4 +71,4 @@ export const CHARACTERS: Record<CharId, Character> = {
 };
 
 /** Order of cards in the town book. */
-export const TOWN_ORDER: CharId[] = ['yusuf', 'sukran', 'elif', 'cevdet', 'hilmi', 'kemal', 'tuncer', 'pamuk', 'anne', 'deniz'];
+export const TOWN_ORDER: CharId[] = ['yusuf', 'sukran', 'elif', 'cevdet', 'hilmi', 'kemal', 'tuncer', 'selin', 'nuri', 'orhan', 'pamuk', 'anne', 'deniz'];

@@ -9,7 +9,7 @@ import { openNotebook, openTown } from './overlays';
 
 const NAME_COLORS: Partial<Record<Speaker, string>> = {
   deniz: '#1F4E6B', yusuf: '#5E6B5C', sukran: '#7B4F6A', cevdet: '#1F4E6B',
-  elif: '#B5432A', hilmi: '#4A4038', kemal: '#3F5A6E', tuncer: '#22324A', anne: '#6B4A5E', pamuk: '#8A7E74',
+  elif: '#B5432A', hilmi: '#4A4038', kemal: '#3F5A6E', tuncer: '#22324A', orhan: '#6A5A4A', nuri: '#33496A', selin: '#2F5A50', anne: '#6B4A5E', pamuk: '#8A7E74',
 };
 
 /** Mouth open/close rhythm while a line is typed: slow enough to read as speech. */

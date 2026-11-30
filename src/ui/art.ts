@@ -212,7 +212,96 @@ const zeytinlik = svg(`
   <path d="M0 470 C120 450 260 470 390 456 L390 520 L0 520 Z" fill="#A89464"/>
 `);
 
-export const BACKDROPS: Record<Backdrop, string> = { liman, cayevi, gece, fener, depo, telefon, tekne, firtina, zeytinlik };
+const chairs = (lit: boolean) =>
+  [0, 1, 2, 3].map((row) => {
+    const y = 330 + row * 46;
+    const n = 5 + row;
+    const w = 300 + row * 40;
+    const x0 = (390 - w) / 2;
+    return Array.from({ length: n }, (_, i) => {
+      const x = x0 + (i + 0.5) * (w / n);
+      const c = lit ? '#2A2A33' : '#8E6E52';
+      return `<g transform="translate(${x} ${y}) scale(${0.8 + row * 0.12})"><rect x="-14" y="-24" width="28" height="22" rx="3" fill="${c}"/><rect x="-16" y="-4" width="32" height="6" fill="${c}"/><path d="M-12 2 v18 M12 2 v18" stroke="${c}" stroke-width="3"/>${lit && (i + row) % 3 !== 1 ? `<circle cx="0" cy="-34" r="9" fill="#14141A"/><rect x="-10" y="-28" width="20" height="14" rx="6" fill="#14141A"/>` : ''}</g>`;
+    }).join('');
+  }).join('');
+
+/** The open-air cinema by day, fifty years after the fire. */
+const sinema = svg(`
+  <rect width="390" height="520" fill="#BFDCEB"/>
+  <circle cx="320" cy="60" r="26" fill="#F6CF86"/>
+  <rect x="30" y="70" width="330" height="230" fill="#E9DFCC"/>
+  <rect x="56" y="90" width="278" height="150" fill="#F4EEE2" stroke="#D8CDB8" stroke-width="4"/>
+  <path d="M120 90 l14 40 l-10 30 M260 240 l-16 -50 l12 -20" stroke="#C9BCA4" stroke-width="2" fill="none"/>
+  <path d="M56 200 C120 214 200 190 334 210 V240 H56 Z" fill="#B9AC94" opacity="0.35"/>
+  <text x="195" y="275" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="22" fill="#B5432A" opacity="0.55" letter-spacing="4">YALI SİNEMASI</text>
+  ${[[40, 80], [62, 96], [30, 120], [52, 134], [348, 86], [330, 110], [352, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#C2407A"/><circle cx="${x + 6}" cy="${y - 4}" r="6" fill="#D85A92"/>`).join('')}
+  <path d="M30 70 C40 60 70 64 80 74 M330 70 C340 62 360 64 366 74" stroke="#5E8A4A" stroke-width="5" fill="none"/>
+  <rect x="0" y="300" width="390" height="220" fill="#D8C9A6"/>
+  ${chairs(false)}
+  ${[[20, 330], [80, 360], [300, 350], [360, 400], [150, 470], [240, 500]].map(([x, y]) => `<path d="M${x} ${y} l-6 -16 M${x} ${y} l2 -20 M${x} ${y} l8 -14" stroke="#6E8A4E" stroke-width="3" stroke-linecap="round"/>`).join('')}
+  <path d="M10 300 V180 M380 300 V180" stroke="#6E5440" stroke-width="5"/>
+  <path d="M10 186 Q195 236 380 186" stroke="#3A3F44" stroke-width="2" fill="none"/>
+`);
+
+/** The same cinema at night, restored: string lights, a full house, the film on the screen. */
+const sinema_gece = svg(`
+  <rect width="390" height="520" fill="#14263A"/>
+  ${[[30, 30], [90, 50], [150, 20], [220, 40], [300, 24], [360, 56], [260, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#F6EFE2" opacity="0.8"/>`).join('')}
+  <rect x="30" y="70" width="330" height="230" fill="#22344A"/>
+  <path d="M390 520 L334 240 L56 240 L56 90 L334 90 Z" fill="#FFE9A8" opacity="0.06"/>
+  <path d="M400 560 L56 90 L334 90 Z" fill="#FFE9A8" opacity="0.08"/>
+  <rect x="56" y="90" width="278" height="150" fill="#E9D7B4"/>
+  <rect x="56" y="90" width="278" height="150" fill="#B08A5E" opacity="0.35"/>
+  <rect x="0" y="300" width="390" height="220" fill="#1B2A38"/>
+  <path d="M10 300 V180 M380 300 V180" stroke="#3A3F44" stroke-width="5"/>
+  <path d="M10 186 Q195 236 380 186" stroke="#3A3F44" stroke-width="2" fill="none"/>
+  ${Array.from({ length: 15 }, (_, i) => {
+    const t = (i + 0.5) / 15;
+    const x = 10 + t * 370;
+    const y = 186 + 4 * 50 * t * (1 - t) / 1;
+    return `<circle cx="${x}" cy="${y + 3}" r="4.5" fill="#FFD56A"/><circle cx="${x}" cy="${y + 3}" r="10" fill="#FFD56A" opacity="0.25"/>`;
+  }).join('')}
+  ${chairs(true)}
+`);
+
+/** The village post office: wooden counter, pigeonholes, and a dusty box nobody claimed. */
+const postane = svg(`
+  <rect width="390" height="520" fill="#E9DDC2"/>
+  <rect x="0" y="0" width="390" height="40" fill="#33496A"/>
+  <text x="195" y="27" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="18" fill="#F6EFE2" letter-spacing="3">POSTANE</text>
+  <rect x="30" y="64" width="330" height="190" fill="#8E6440"/>
+  ${Array.from({ length: 5 }, (_, r) => Array.from({ length: 8 }, (_, c) => {
+    const x = 38 + c * 40;
+    const y = 72 + r * 36;
+    const has = (r * 8 + c) % 3 !== 0;
+    return `<rect x="${x}" y="${y}" width="34" height="30" fill="#5A3E28"/>${has ? `<rect x="${x + 4}" y="${y + 12}" width="24" height="14" fill="${(r + c) % 2 ? '#F6F1E8' : '#E9DFC8'}"/>` : ''}`;
+  }).join('')).join('')}
+  <rect x="250" y="270" width="100" height="56" fill="#C9B48E" stroke="#8E6440" stroke-width="3"/>
+  <text x="300" y="292" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#5A3E28">ALICISI</text>
+  <text x="300" y="310" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#5A3E28">BULUNAMADI</text>
+  <rect x="0" y="340" width="390" height="180" fill="#7A5232"/>
+  <rect x="0" y="330" width="390" height="16" fill="#9B6B43"/>
+  <g transform="translate(70 330)"><rect x="-26" y="-6" width="52" height="6" fill="#3A3F44"/><path d="M0 -6 V-30" stroke="#3A3F44" stroke-width="4"/><ellipse cx="0" cy="-32" rx="24" ry="5" fill="#C9A24A"/></g>
+  <rect x="140" y="300" width="70" height="30" rx="3" fill="#F6F1E8"/><path d="M140 300 l35 18 l35 -18" stroke="#C9BFAE" stroke-width="2" fill="none"/>
+`);
+
+/** A nursing-home garden in İzmir: white balconies, a palm, a bench facing the sea. */
+const huzurevi = svg(`
+  <rect width="390" height="520" fill="#CFE4EE"/>
+  <rect x="0" y="230" width="390" height="40" fill="#5E94B0"/>
+  <rect x="40" y="40" width="250" height="200" fill="#F4EEE2"/>
+  ${[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${60 + c * 56}" y="${58 + r * 60}" width="36" height="40" fill="#8CB4C8"/><rect x="${56 + c * 56}" y="${96 + r * 60}" width="44" height="6" fill="#C9C2B4"/>`).join('')).join('')}
+  <text x="165" y="34" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="13" fill="#5E6B5C">KARŞIYAKA HUZUREVİ</text>
+  <path d="M330 270 C326 200 334 150 340 110" stroke="#8A6A4C" stroke-width="10" fill="none"/>
+  ${[-60, -30, 0, 30, 60, 90, 120].map((a) => `<path d="M340 110 q${Math.cos((a * Math.PI) / 180) * 40} ${-Math.sin((a * Math.PI) / 180) * 30 - 10} ${Math.cos((a * Math.PI) / 180) * 70} ${-Math.sin((a * Math.PI) / 180) * 40 + 20}" stroke="#4E7A3E" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}
+  <rect x="0" y="270" width="390" height="250" fill="#B9C98A"/>
+  <path d="M0 330 H390" stroke="#A9B97A" stroke-width="2"/>
+  <path d="M120 520 L170 270 H220 L270 520 Z" fill="#E6D8B8"/>
+  <g transform="translate(70 400)"><rect x="-50" y="-30" width="100" height="10" fill="#8A6A4C"/><rect x="-50" y="-14" width="100" height="10" fill="#8A6A4C"/><path d="M-44 -4 v24 M44 -4 v24" stroke="#5A3E28" stroke-width="5"/></g>
+  ${[[20, 290], [44, 300], [300, 300], [360, 296]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#C2407A"/><circle cx="${x + 6}" cy="${y - 4}" r="6" fill="#D85A92"/>`).join('')}
+`);
+
+export const BACKDROPS: Record<Backdrop, string> = { liman, cayevi, gece, fener, depo, telefon, tekne, firtina, zeytinlik, sinema, sinema_gece, postane, huzurevi };
 
 /** Pamuk the cat, drawn in the same flat style as the portraits. */
 export const PAMUK = svg(`

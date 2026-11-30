@@ -8,7 +8,7 @@ import '@fontsource/caveat/500.css';
 import '@fontsource/caveat/700.css';
 import './styles.css';
 import { clearSave, load, newGame, seenEndings } from './engine/state';
-import { CHAPTERS, ENDINGS, LAST_DAY, getDay } from './data/story';
+import { CHAPTERS, ENDINGS, LAST_DAY, dayLabel, getDay } from './data/story';
 import { play } from './game';
 import { TITLE_ART } from './ui/art';
 import { el } from './ui/dom';
@@ -35,7 +35,7 @@ function showTitle(): void {
   };
 
   const progress = saved
-    ? saved.day > LAST_DAY ? 'Hikâye tamamlandı' : `${CHAPTERS[getDay(saved.day)!.chapter].label} · Gün ${saved.day}`
+    ? saved.day > LAST_DAY ? 'Hikâye tamamlandı' : `${CHAPTERS[getDay(saved.day)!.chapter].label} · ${dayLabel(getDay(saved.day)!).replace(/^\d+\. yaz · /, '')}`
     : null;
 
   const card = el('div', { class: 'title-card' },
@@ -62,7 +62,7 @@ function showTitle(): void {
 
 function endingsLine(): string {
   const n = ENDINGS.filter((e) => seenEndings().includes(e.flag)).length;
-  return n ? `Bulduğun sonlar: ${n} / ${ENDINGS.length}` : 'Prolog ve 5 bölüm · 3 son';
+  return n ? `Bulduğun sonlar: ${n} / ${ENDINGS.length}` : '2 yaz · 6 son';
 }
 
 showTitle();

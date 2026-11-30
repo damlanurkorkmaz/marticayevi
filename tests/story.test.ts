@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DrinkId, GameState, Node } from '../src/types';
-import { DAYS, LAST_DAY, CHAPTERS, ENDINGS, getDay } from '../src/data/story';
+import { DAYS, LAST_DAY, CHAPTERS, ENDINGS } from '../src/data/story';
 import { CHARACTERS } from '../src/data/characters';
 import { DRINKS, RECIPES } from '../src/data/drinks';
 import { runScene, type SceneUI } from '../src/engine/scene';
@@ -111,8 +111,9 @@ describe('scene runner', () => {
         await runScene(d.night ?? [], s, ui);
       }
       expect(ui.lines.length).toBeGreaterThan(100);
-      expect(s.recipes).toEqual(expect.arrayContaining(['tavsan', 'adacayi', 'limonata', 'kahve', 'ihlamur', 'harman']));
-      expect(s.flags).toEqual(expect.arrayContaining(['hilmi_degil', 'kopya_anahtar', 'satis_iptal', 'kaset', 'mektuplar', 'y_kim', 'yusuf_isim', 'kekik', 'murver', 'dede', 'cevdet_biliyor', 'seyir_defteri', 'anne_tanisti']));
+      expect(s.recipes).toEqual(expect.arrayContaining(['tavsan', 'adacayi', 'limonata', 'kahve', 'ihlamur', 'harman', 'buzlu']));
+      expect(s.flags).toEqual(expect.arrayContaining(['hilmi_degil', 'kopya_anahtar', 'satis_iptal', 'kaset', 'mektuplar', 'y_kim', 'yusuf_isim', 'kekik', 'murver', 'dede', 'cevdet_biliyor', 'seyir_defteri', 'anne_tanisti', 'makara', 's_sukran', 'kartpostallar', 'huzurevi', 'ikiz_kare']));
+      expect(s.flags.filter((f) => f.startsWith('son2_'))).toHaveLength(1);
       expect(s.flags.filter((f) => f.startsWith('son_'))).toHaveLength(1);
       if (pick === 0) {
         expect(s.flags).toContain('pul_ikisi');
@@ -134,29 +135,41 @@ describe('scene runner', () => {
 });
 
 describe('endings', () => {
-  const final = getDay(LAST_DAY)!;
-  const withBonds = (n: number): GameState => {
+  const lastOf = (summer: number) => [...DAYS].reverse().find((d) => (d.summer ?? 1) === summer)!;
+  const withBonds = (n: number, flags: string[] = []): GameState => {
     const s = newGame();
-    for (const id of ['cevdet', 'sukran', 'elif', 'kemal', 'yusuf'] as const) s.bonds[id] = n;
+    for (const id of ['cevdet', 'sukran', 'elif', 'kemal', 'yusuf', 'selin', 'nuri'] as const) s.bonds[id] = n;
+    s.flags.push(...flags);
     return s;
   };
 
-  it('reaches each of the three endings from the final choice', async () => {
+  it('reaches each of the three first-summer endings from the final choice', async () => {
     const reached: string[] = [];
     for (const pick of [0, 1, 2]) {
       const s = withBonds(5);
-      await runScene(final.evening ?? [], s, fakeUI(pick));
+      await runScene(lastOf(1).evening ?? [], s, fakeUI(pick));
       reached.push(...s.flags.filter((f) => f.startsWith('son_')));
     }
     expect(reached).toEqual(['son_fener', 'son_aile', 'son_kepenk']);
-    expect(ENDINGS.map((e) => e.flag).sort()).toEqual([...reached].sort());
   });
 
   it('falls back to the family ending when the town is not close enough', async () => {
     const s = withBonds(1);
-    await runScene(final.evening ?? [], s, fakeUI(0));
+    await runScene(lastOf(1).evening ?? [], s, fakeUI(0));
     expect(s.flags).toContain('son_aile');
     expect(s.flags).not.toContain('son_fener');
+  });
+
+  it('reaches each of the three second-summer endings', async () => {
+    const run = async (s: GameState) => { await runScene(lastOf(2).evening ?? [], s, fakeUI(0)); return s.flags.find((f) => f.startsWith('son2_')); };
+    expect(await run(withBonds(5, ['orhan_ikna']))).toBe('son2_seans');
+    expect(await run(withBonds(5))).toBe('son2_kartpostal');
+    expect(await run(withBonds(1, ['orhan_ikna']))).toBe('son2_makara');
+  });
+
+  it('lists every ending flag the story can set', () => {
+    const set = new Set(allNodes().filter((n) => n.t === 'flag').map((n) => (n as { name: string }).name).filter((f) => /^son2?_/.test(f)));
+    expect(ENDINGS.map((e) => e.flag).sort()).toEqual([...set].sort());
   });
 });
 

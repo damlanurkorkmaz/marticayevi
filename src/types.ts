@@ -1,17 +1,17 @@
 // Shared game types. Story content lives in src/data and is pure data,
 // so writers can add days and scenes without touching the engine.
 
-export type CharId = 'deniz' | 'yusuf' | 'sukran' | 'cevdet' | 'elif' | 'hilmi' | 'kemal' | 'tuncer' | 'anne' | 'pamuk';
+export type CharId = 'deniz' | 'yusuf' | 'sukran' | 'cevdet' | 'elif' | 'hilmi' | 'kemal' | 'tuncer' | 'orhan' | 'nuri' | 'selin' | 'anne' | 'pamuk';
 export type Speaker = CharId | 'anlatici';
-export type DrinkId = 'tavsan' | 'adacayi' | 'kahve' | 'limonata' | 'ihlamur' | 'harman';
+export type DrinkId = 'tavsan' | 'adacayi' | 'kahve' | 'limonata' | 'ihlamur' | 'harman' | 'buzlu';
 /** Short staged moments drawn over the backdrop. */
 export type AnimName = 'kepenk_ac' | 'kepenk_kapa' | 'otobus_gelir' | 'otobus_gider' | 'fener_yanar' | 'simsek' | 'elektrik_kesik' | 'telefon';
 
-export type Backdrop = 'liman' | 'cayevi' | 'gece' | 'fener' | 'depo' | 'telefon' | 'tekne' | 'firtina' | 'zeytinlik';
+export type Backdrop = 'liman' | 'cayevi' | 'gece' | 'fener' | 'depo' | 'telefon' | 'tekne' | 'firtina' | 'zeytinlik' | 'sinema' | 'sinema_gece' | 'postane' | 'huzurevi';
 
 /** Things the text talks about, shown on stage while it does. Layers fill the stage; the rest appear as a small picture. */
 export type PropName =
-  | 'video_fener' | 'video_siluet' | 'tavla' | 'zarf' | 'kanit_duvari' | 'sabun' | 'telsiz' | 'mektup' | 'kirik_bardak' | 'otlar' | 'radyo'
+  | 'video_fener' | 'video_siluet' | 'tavla' | 'zarf' | 'kanit_duvari' | 'sabun' | 'telsiz' | 'mektup' | 'kirik_bardak' | 'otlar' | 'radyo' | 'film_kare' | 'film_dans' | 'film_son' | 'kartpostal' | 'sigorta'
   | 'kalabalik' | 'yagmur';
 
 /** A single step in a scripted scene. Scenes are arrays of nodes run in order. */
@@ -54,6 +54,8 @@ export interface Visit {
 export interface Day {
   n: number;
   chapter: number;
+  /** Which summer the day belongs to (1 when left out). */
+  summer?: number;
   /** Short label shown on the day card, e.g. "Kepenk". */
   title: string;
   weekday: string;

@@ -4,7 +4,8 @@ import { CHAPTER_2 } from './chapter2';
 import { CHAPTER_3 } from './chapter3';
 import { CHAPTER_4 } from './chapter4';
 import { CHAPTER_5 } from './chapter5';
-export { ENDINGS } from './chapter5';
+import { ENDINGS as ENDINGS_1 } from './chapter5';
+import { ENDINGS_2, SUMMER_2 } from './summer2';
 
 // ---------------------------------------------------------------------------
 // PROLOG — "Kepenk"
@@ -491,15 +492,40 @@ export const CHAPTERS: Record<number, { label: string; title: string }> = {
   3: { label: 'Bölüm 3', title: 'Yıldız’ın Hikâyesi' },
   4: { label: 'Bölüm 4', title: 'Ebe' },
   5: { label: 'Bölüm 5', title: 'Fırtına Gecesi' },
+  6: { label: '2. Yaz · Prolog', title: 'Perde' },
+  7: { label: '2. Yaz · Bölüm 1', title: 'İlk Gösterim' },
+  8: { label: '2. Yaz · Bölüm 2', title: 'Kundakçı' },
+  9: { label: '2. Yaz · Bölüm 3', title: 'Ş. için' },
+  10: { label: '2. Yaz · Bölüm 4', title: 'Alıcısı Bulunamadı' },
+  11: { label: '2. Yaz · Bölüm 5', title: 'Son Seans' },
 };
 
 /** Shown on the end screen until the next chapter ships. */
-export const NEXT_UP = '2. yaz, “Yazlık Sinema”';
+export const NEXT_UP = '3. yaz, “Köln’den Gelen Mektup”';
 
-export const DAYS: Day[] = [day1, day2, day3, day4, day5, day6, ...CHAPTER_2, ...CHAPTER_3, ...CHAPTER_4, ...CHAPTER_5];
+/** Each summer is a self-contained story; its name shows on the card that opens it. */
+export const SUMMERS: Record<number, string> = { 1: 'Martı Çay Evi', 2: 'Yazlık Sinema' };
+
+/** Every ending, by summer, in order of how hard it is to reach. */
+export const ENDINGS: { flag: string; title: string; summer: number }[] = [
+  ...ENDINGS_1.map((e) => ({ ...e, summer: 1 })),
+  ...ENDINGS_2.map((e) => ({ ...e, summer: 2 })),
+];
+
+export const DAYS: Day[] = [day1, day2, day3, day4, day5, day6, ...CHAPTER_2, ...CHAPTER_3, ...CHAPTER_4, ...CHAPTER_5, ...SUMMER_2];
 
 export const LAST_DAY = DAYS[DAYS.length - 1].n;
 
 export function getDay(n: number): Day | undefined {
   return DAYS.find((d) => d.n === n);
+}
+
+export const summerOf = (d: Day): number => d.summer ?? 1;
+
+/** "Gün 3" in the first summer, "2. yaz · Gün 3" afterwards: days count from each summer's start. */
+export function dayLabel(d: Day): string {
+  const summer = summerOf(d);
+  const first = DAYS.find((x) => summerOf(x) === summer)!.n;
+  const n = d.n - first + 1;
+  return summer > 1 ? `${summer}. yaz · Gün ${n}` : `Gün ${n}`;
 }

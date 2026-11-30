@@ -151,6 +151,32 @@ const ITEMS: Record<string, string> = {
     <text x="60" y="80" text-anchor="middle" font-family="Caveat, cursive" font-size="12" fill="#3A322C">seyir defteri</text>`),
 };
 
+ITEMS.makara = sv('0 0 120 120', `
+  <circle cx="60" cy="62" r="50" fill="#9AA3A8"/><circle cx="60" cy="62" r="44" fill="#B9C0C4"/>
+  <circle cx="60" cy="62" r="40" fill="#2B2622"/><circle cx="60" cy="62" r="14" fill="#9AA3A8"/>
+  ${[0, 72, 144, 216, 288].map((a) => `<circle cx="${60 + Math.cos((a * Math.PI) / 180) * 26}" cy="${62 + Math.sin((a * Math.PI) / 180) * 26}" r="8" fill="#9AA3A8"/>`).join('')}
+  <path d="M90 40 q18 -6 24 8 l-6 2" fill="#3A2A22" opacity="0.8"/>
+  <rect x="22" y="94" width="76" height="20" rx="3" fill="#FBF6EA" transform="rotate(-6 60 104)"/>
+  <text x="60" y="109" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="15" fill="#2B2622" transform="rotate(-6 60 104)">Ş. için</text>
+  <path d="M20 30 q6 -10 14 -4 M96 92 q8 6 4 14" stroke="#3A2A22" stroke-width="3" opacity="0.6" fill="none"/>`);
+ITEMS.kartpostallar = sv('0 0 120 120', `
+  ${[0, 1, 2, 3, 4].map((i) => `<g transform="rotate(${-16 + i * 8} 60 70)"><rect x="22" y="${36 - i * 2}" width="76" height="52" rx="3" fill="#FBF6EA" stroke="#D8CDB8" stroke-width="1.5"/></g>`).join('')}
+  <rect x="26" y="30" width="44" height="36" fill="#5E94B0"/><rect x="26" y="52" width="44" height="14" fill="#2F6F8F"/><circle cx="58" cy="40" r="5" fill="#F6CF86"/>
+  <rect x="78" y="30" width="16" height="18" fill="#B5432A"/><rect x="80" y="32" width="12" height="14" fill="#E9B97F"/>
+  <text x="84" y="76" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="16" fill="#2B2622">— O.</text>`);
+ITEMS.orhan_mektup = sv('0 0 120 120', `
+  <rect x="14" y="30" width="92" height="62" rx="3" fill="#FBF6EA" stroke="#D8CDB8" stroke-width="2" transform="rotate(-5 60 61)"/>
+  <path d="M14 32 l46 32 l46 -32" stroke="#D8CDB8" stroke-width="2" fill="none" transform="rotate(-5 60 61)"/>
+  <text x="60" y="84" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="17" fill="#2B2622" transform="rotate(-5 60 61)">Ş. için</text>
+  <circle cx="92" cy="40" r="8" fill="#B5432A" transform="rotate(-5 60 61)"/>`);
+ITEMS.sigorta = sv('0 0 120 120', `
+  <rect x="20" y="10" width="80" height="102" fill="#F1E9D6" stroke="#C9BFAE" stroke-width="2" transform="rotate(3 60 60)"/>
+  <text x="60" y="32" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="9" fill="#2B2622" transform="rotate(3 60 60)">SİGORTA POLİÇESİ</text>
+  <text x="60" y="44" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="8" fill="#6B5F55" transform="rotate(3 60 60)">YALI SİNEMASI · 1971</text>
+  <path d="M32 56 h56 M32 64 h50 M32 72 h54 M32 80 h40" stroke="#B9AC94" stroke-width="2.4" transform="rotate(3 60 60)"/>
+  <circle cx="80" cy="96" r="13" fill="none" stroke="#B5432A" stroke-width="2.4" transform="rotate(3 60 60)"/>
+  <text x="80" y="99" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="6" fill="#B5432A" transform="rotate(3 60 60)">ÖDENDİ</text>`);
+
 export function itemArt(id: string): string {
   return ITEMS[id] ?? ITEMS.defter;
 }
@@ -256,6 +282,46 @@ const PROP_ART: Record<string, string> = {
       return `<g fill="${['#7A6E64', '#6B6058', '#857A70'][i % 3]}" opacity="0.85"><circle cx="${x + 16}" cy="${y - h}" r="15"/><path d="M${x} ${y + 60} v-${h - 14} q0 -18 16 -18 q16 0 16 18 v${h - 14} z"/></g>`;
     }).join('')}`, 'prop-fill'),
 };
+
+const filmStrip = (frame: string, burnt = false) => sv('0 0 220 150', `
+  <rect x="0" y="10" width="220" height="130" fill="#1E1A18"/>
+  ${Array.from({ length: 11 }, (_, i) => `<rect x="${6 + i * 20}" y="16" width="10" height="8" rx="2" fill="#E9D7B4"/><rect x="${6 + i * 20}" y="126" width="10" height="8" rx="2" fill="#E9D7B4"/>`).join('')}
+  <rect x="14" y="30" width="192" height="90" fill="#D9C49E"/>
+  <svg x="14" y="30" width="192" height="90" viewBox="0 0 192 90">${frame}</svg>
+  <rect x="14" y="30" width="192" height="90" fill="#7A5232" opacity="0.18"/>
+  ${burnt ? '<path d="M150 10 C160 40 140 60 170 80 C190 100 180 130 200 140 H220 V10 Z" fill="#1E1A18"/><path d="M150 10 C160 40 140 60 170 80 C190 100 180 130 200 140" stroke="#8A4A1E" stroke-width="4" fill="none"/>' : ''}
+`);
+
+PROP_ART.film_kare = filmStrip(`
+  <rect width="192" height="90" fill="#D9C49E"/><rect y="60" width="192" height="30" fill="#BFA67A"/>
+  <path d="M60 90 C60 50 70 30 90 30 C110 30 120 50 120 90 Z" fill="#F4EEE2"/><circle cx="90" cy="24" r="12" fill="#8A6A4C"/>
+  <path d="M74 20 C70 50 66 70 60 90 M106 20 C112 50 116 70 122 90" stroke="#FBF8F2" stroke-width="5" opacity="0.8" fill="none"/>
+  <rect x="134" y="44" width="30" height="46" fill="#7A6A5A"/><circle cx="149" cy="36" r="9" fill="#8A6A4C"/>`, true);
+PROP_ART.film_dans = filmStrip(`
+  <rect width="192" height="90" fill="#D9C49E"/>
+  ${[20, 50, 150, 176].map((x) => `<circle cx="${x}" cy="12" r="3" fill="#FFF3C2"/>`).join('')}
+  <path d="M20 12 Q96 30 176 12" stroke="#7A6A5A" stroke-width="1.5" fill="none"/>
+  <g transform="translate(96 46) rotate(-8)"><circle cx="-12" cy="-22" r="10" fill="#6E5440"/><path d="M-26 40 C-26 0 -20 -10 -12 -10 C-4 -10 2 0 2 40 Z" fill="#8A7AA0"/><path d="M-30 40 C-36 20 -18 4 -2 10 C4 20 -10 40 -30 40 Z" fill="#A08ABA"/>
+  <circle cx="14" cy="-26" r="10" fill="#5A4636"/><path d="M2 40 C2 0 8 -14 14 -14 C22 -14 26 0 26 40 Z" fill="#3A3A40"/><path d="M2 2 L-8 -6" stroke="#3A3A40" stroke-width="6" stroke-linecap="round"/></g>`);
+PROP_ART.film_son = filmStrip(`
+  <rect width="192" height="90" fill="#1E1A18"/>
+  <rect x="14" y="10" width="164" height="70" fill="none" stroke="#E9D7B4" stroke-width="1.5"/>
+  <text x="96" y="38" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="17" fill="#F4EEE2">Şükran,</text>
+  <text x="96" y="60" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="15" fill="#F4EEE2">bu film düğünümüz için.</text>`);
+PROP_ART.kartpostal = sv('0 0 220 150', `
+  <g transform="rotate(-4 110 75)"><rect x="14" y="14" width="192" height="122" fill="#FBF6EA" stroke="#D8CDB8" stroke-width="2"/>
+  <path d="M110 24 V126" stroke="#D8CDB8" stroke-width="1.5"/>
+  <rect x="170" y="22" width="26" height="30" fill="#B5432A"/><rect x="173" y="25" width="20" height="24" fill="#E9B97F"/>
+  <circle cx="168" cy="40" r="16" fill="none" stroke="#5E6B5C" stroke-width="1.6" opacity="0.8"/>
+  <text x="168" y="38" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="5" fill="#5E6B5C">KARŞIYAKA</text>
+  <text x="168" y="45" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="5" fill="#5E6B5C">HUZUREVİ</text>
+  <path d="M120 70 h76 M120 86 h70 M120 102 h76" stroke="#B9AC94" stroke-width="1.5"/>
+  <text x="124" y="84" font-family="Caveat, cursive" font-weight="700" font-size="13" fill="#2B2622">Şükran Hanım</text>
+  <text x="24" y="44" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#2B2622">Doğum günün kutlu olsun.</text>
+  <text x="24" y="64" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#2B2622">Bu yıl da deniz senin</text>
+  <text x="24" y="82" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#2B2622">gözlerin renginde.</text>
+  <text x="96" y="118" text-anchor="end" font-family="Caveat, cursive" font-weight="700" font-size="16" fill="#2B2622">— O.</text></g>`);
+PROP_ART.sigorta = ITEMS.sigorta;
 
 /** Props that fill the whole stage behind the characters, rather than appearing as a small picture. */
 export const LAYER_PROPS: PropName[] = ['kalabalik', 'yagmur'];

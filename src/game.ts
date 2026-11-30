@@ -1,5 +1,5 @@
 import type { Day, GameState, Visit } from './types';
-import { CHAPTERS, DAYS, ENDINGS, LAST_DAY, NEXT_UP, getDay } from './data/story';
+import { CHAPTERS, DAYS, ENDINGS, LAST_DAY, NEXT_UP, SUMMERS, dayLabel, getDay, summerOf } from './data/story';
 import { DRINKS } from './data/drinks';
 import { CHARACTERS } from './data/characters';
 import { runScene } from './engine/scene';
@@ -36,15 +36,17 @@ export async function play(state: GameState, mount: HTMLElement, onMenu: () => v
 
 async function playDay(day: Day, s: GameState, stage: Stage): Promise<void> {
   const start = { money: s.money, bonds: { ...s.bonds } };
-  stage.refreshHud(`Gün ${day.n} · ${day.weekday}`);
+  stage.refreshHud(`${dayLabel(day)} · ${day.weekday}`);
   stage.backdrop('cayevi');
 
+  const firstOfSummer = DAYS.find((d) => summerOf(d) === summerOf(day)) === day;
+  if (firstOfSummer && summerOf(day) > 1) await stage.card(`${summerOf(day)}. Yaz`, SUMMERS[summerOf(day)]);
   const firstOfChapter = DAYS.find((d) => d.chapter === day.chapter) === day;
   if (firstOfChapter) {
     const ch = CHAPTERS[day.chapter];
     await stage.card(ch.label, ch.title);
   }
-  await stage.card(`Gün ${day.n}`, `${day.weekday} · ${day.title}`);
+  await stage.card(dayLabel(day), `${day.weekday} · ${day.title}`);
 
   await runScene(day.morning, s, stage);
   for (const visit of day.visits) await serve(visit, s, stage);
@@ -110,7 +112,8 @@ function daySummary(day: Day, s: GameState, start: { money: number; bonds: GameS
 }
 
 async function showEnd(s: GameState, stage: Stage): Promise<void> {
-  const ending = ENDINGS.find((e) => hasFlag(s, e.flag));
+  // The ending to celebrate is the one from the latest summer played.
+  const ending = [...ENDINGS].reverse().find((e) => hasFlag(s, e.flag));
   const seen = seenEndings();
   stage.backdrop(ending?.flag === 'son_kepenk' ? 'gece' : 'fener');
   stage.refreshHud(ending ? 'Son' : 'Devamı yakında');
