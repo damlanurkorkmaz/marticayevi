@@ -34,15 +34,18 @@ Telefonda bu adresi açıp tarayıcının "Ana ekrana ekle" seçeneğini kullan�
 
 ## Telefona paketleme (Capacitor)
 
-Oyun web teknolojisiyle yazıldı ve [Capacitor](https://capacitorjs.com) ile iOS ve Android uygulamasına dönüşür. Native projeler henüz depoda yok; bir kez şu adımlarla eklenir:
+Oyun web teknolojisiyle yazıldı ve [Capacitor](https://capacitorjs.com) ile iOS ve Android uygulamasına dönüşür. iOS projesi `ios/` klasöründe hazır (bundle id `com.damlanur.marticayevi`, yalnızca iPhone, dikey). Android bir kez şöyle eklenir:
 
 ```bash
 npm run build
 npx cap add android      # Android Studio gerekir
-npx cap add ios          # macOS + Xcode gerekir
 npm run cap:sync         # her değişiklikten sonra
-npx cap open android     # veya: npx cap open ios
+npx cap open ios         # veya: npx cap open android
 ```
+
+### iOS derlemesi (Codemagic)
+
+`codemagic.yaml` içindeki `ios-app-store` akışı `main`'e her push'ta çalışır: test → web derlemesi → `cap sync ios` → imzalı `.ipa` → App Store Connect'e yükleme (`GunNotuASC` entegrasyonu, Apple ID `6841841975`). Build numarası her derlemede otomatik artar; TestFlight'a ve incelemeye gönderme kapalı, App Store Connect'ten elle yapılır.
 
 Yazı tipleri (Fraunces, Nunito, Caveat) pakete gömülüdür, oyun internetsiz çalışır.
 

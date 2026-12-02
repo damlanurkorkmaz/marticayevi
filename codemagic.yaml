@@ -1,0 +1,72 @@
+# Martı Çay Evi – Codemagic iOS derlemesi
+#
+# main dalına her push'ta: test → web derlemesi → Capacitor senkron → imzalı .ipa → App Store Connect'e yükleme.
+# Build numarası her seferinde otomatik artar (zaman damgası, TestFlight'taki son numaradan büyük olacak şekilde).
+#
+# Codemagic tarafında bir kez yapılacaklar:
+#   1. Teams → Integrations → App Store Connect API anahtarı "GunNotuASC" adıyla tanımlı olmalı (zaten var).
+#   2. Uygulamayı Codemagic'e bu repo ile ekle, "codemagic.yaml" kullanılacak şekilde seç.
+#   3. Code signing identities → iOS certificates: Apple Distribution sertifikası yüklü olsun
+#      (ya da Codemagic'in otomatik oluşturmasına izin ver). Profil com.damlanur.marticayevi için çekilir.
+#   4. App Store Connect'teki uygulama kaydının (Apple ID 6841841975) bundle id'si com.damlanur.marticayevi olmalı.
+
+workflows:
+  ios-app-store:
+    name: Martı Çay Evi – App Store
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: GunNotuASC
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.damlanur.marticayevi
+      vars:
+        APP_STORE_APPLE_ID: 6841841975
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_SCHEME: "App"
+      node: 20
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Bağımlılıkları kur
+        script: npm ci
+      - name: Testler
+        script: npm test
+      - name: Web derlemesi
+        script: npm run build
+      - name: Capacitor iOS senkron
+        script: npx cap sync ios
+      - name: İmzalama profillerini uygula
+        script: xcode-project use-profiles
+      - name: Build numarasını artır
+        script: |
+          cd ios/App
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          NEW=$(date -u +%y%j%H%M)  # örn. 263361530 (yıl+gün+saat+dakika)
+          if [ "$NEW" -le "${LATEST:-0}" ]; then NEW=$((LATEST + 1)); fi
+          echo "Son TestFlight build: $LATEST → yeni build: $NEW"
+          agvtool new-version -all "$NEW"
+      - name: .ipa oluştur
+        script: |
+          xcode-project build-ipa \
+            --workspace "$CM_BUILD_DIR/$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
