@@ -34,7 +34,7 @@ Telefonda bu adresi açıp tarayıcının "Ana ekrana ekle" seçeneğini kullan�
 
 ## Telefona paketleme (Capacitor)
 
-Oyun web teknolojisiyle yazıldı ve [Capacitor](https://capacitorjs.com) ile iOS ve Android uygulamasına dönüşür. iOS projesi `ios/` klasöründe hazır (bundle id `com.damlanur.marticayevi`, yalnızca iPhone, dikey). Android bir kez şöyle eklenir:
+Oyun web teknolojisiyle yazıldı ve [Capacitor](https://capacitorjs.com) ile iOS ve Android uygulamasına dönüşür. iOS projesi `ios/` klasöründe hazır (bundle id `com.damlanur.marticayevi`, yalnızca iPhone, dikey; Capacitor Swift Package Manager ile, CocoaPods yok). Android bir kez şöyle eklenir:
 
 ```bash
 npm run build

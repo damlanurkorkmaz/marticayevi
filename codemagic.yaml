@@ -23,11 +23,10 @@ workflows:
         bundle_identifier: com.damlanur.marticayevi
       vars:
         APP_STORE_APPLE_ID: 6841841975
-        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_PROJECT: "ios/App/App.xcodeproj"
         XCODE_SCHEME: "App"
       node: 20
       xcode: latest
-      cocoapods: default
     triggering:
       events:
         - push
@@ -58,12 +57,16 @@ workflows:
       - name: .ipa oluştur
         script: |
           if ! xcode-project build-ipa \
-            --workspace "$CM_BUILD_DIR/$XCODE_WORKSPACE" \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"; then
             echo "===== xcodebuild hataları ====="
             grep -h -E "error:|Sandbox:|❌" /tmp/xcodebuild_logs/*.log | sort -u | head -40 || true
             exit 1
           fi
+      - name: Paket kontrolü (oyun dosyaları .ipa içinde mi?)
+        script: |
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          unzip -l "$IPA" | grep -E "Payload/App.app/(public/index.html|capacitor.config.json)" || { echo "Oyun dosyaları pakette yok!"; exit 1; }
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
