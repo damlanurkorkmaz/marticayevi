@@ -67,6 +67,10 @@ workflows:
         script: |
           IPA=$(ls build/ios/ipa/*.ipa | head -1)
           unzip -l "$IPA" | grep -E "Payload/App.app/(public/index.html|capacitor.config.json)" || { echo "Oyun dosyaları pakette yok!"; exit 1; }
+          rm -rf /tmp/ipa && mkdir /tmp/ipa && unzip -q "$IPA" -d /tmp/ipa
+          echo "--- İkon kontrolü ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons" /tmp/ipa/Payload/App.app/Info.plist || { echo "Info.plist'te ikon tanımı yok!"; exit 1; }
+          ls /tmp/ipa/Payload/App.app | grep -E "AppIcon|Assets.car" || { echo "Pakette ikon dosyası yok!"; exit 1; }
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
